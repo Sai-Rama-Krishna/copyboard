@@ -114,3 +114,7 @@ Built with [Tauri 2](https://tauri.app/), React and Rust.
 ## Contributing
 
 Bug reports and pull requests are welcome. Please open an issue first for larger changes, and run `cargo test` before sending a pull request.
+
+## License
+
+[MIT](LICENSE) © 2026 Rama Krishna
