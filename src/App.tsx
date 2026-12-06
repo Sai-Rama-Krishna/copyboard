@@ -81,6 +81,8 @@ export default function App() {
   const [showSettings, setShowSettings] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [paused, setPaused] = useState(false);
+  // Assume granted until checked, so the banner doesn't flash on open.
+  const [canPaste, setCanPaste] = useState(true);
   const [confirmClear, setConfirmClear] = useState(false);
   const appRef = useRef<HTMLElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -91,7 +93,13 @@ export default function App() {
   }, [query, filter]);
 
   const refreshPaused = useCallback(() => {
-    api.getSettings().then((s) => setPaused(s.paused)).catch(() => {});
+    api
+      .getSettings()
+      .then((s) => {
+        setPaused(s.paused);
+        setCanPaste(s.accessibility);
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(refresh, [refresh]);
@@ -130,6 +138,14 @@ export default function App() {
       ?.scrollIntoView({ block: "nearest" });
   }, [selected]);
 
+  // macOS sends no event when Accessibility is switched on, so check
+  // every few seconds while the banner is showing.
+  useEffect(() => {
+    if (canPaste) return;
+    const timer = setInterval(refreshPaused, 2000);
+    return () => clearInterval(timer);
+  }, [canPaste, refreshPaused]);
+
   useEffect(() => {
     if (!notice) return;
     const timer = setTimeout(() => setNotice(null), 4000);
@@ -140,7 +156,8 @@ export default function App() {
     try {
       const pasted = await api.pasteClip(clip.id);
       if (!pasted) {
-        setNotice("Copied. Press ⌘V to paste, or turn on auto-paste in Settings.");
+        setCanPaste(false);
+        setNotice("Copied. Press ⌘V in your app to paste it.");
       }
     } catch (e) {
       setNotice(String(e));
@@ -262,14 +279,43 @@ export default function App() {
             </button>
           </nav>
 
+          {!canPaste && (
+            <div className="banner permission">
+              <div>
+                <strong>Allow auto-paste</strong>
+                <span className="muted">
+                  Items are only copied right now. Turn on CopyBoard in
+                  Accessibility so choosing an item pastes it for you.
+                </span>
+              </div>
+              <button
+                className="button primary"
+                onClick={() =>
+                  api.openAccessibilitySettings().catch((e) => setNotice(String(e)))
+                }
+              >
+                Allow…
+              </button>
+            </div>
+          )}
+
           {paused && <div className="banner">Capture is paused</div>}
 
           <div className="list" ref={listRef}>
             {clips.length === 0 && (
               <div className="empty">
-                {query || filter !== "all"
-                  ? "No matching items"
-                  : "Copy something and it will appear here"}
+                {query || filter !== "all" ? (
+                  "No matching items"
+                ) : (
+                  <>
+                    Copy something and it will appear here.
+                    <div className="empty-tip">
+                      Open CopyBoard from any app with <kbd>⌘</kbd>
+                      <kbd>⇧</kbd>
+                      <kbd>V</kbd>
+                    </div>
+                  </>
+                )}
               </div>
             )}
             {clips.map((clip, index) => (
@@ -312,7 +358,19 @@ export default function App() {
           </div>
 
           <footer className="hint">
-            {notice ?? "↵ paste   ↑↓ select   ⌘P pin   ⌘⌫ delete   esc close"}
+            {notice ??
+              [
+                ["↵", canPaste ? "paste" : "copy"],
+                ["↑↓", "select"],
+                ["⌘P", "pin"],
+                ["⌘⌫", "delete"],
+                ["esc", "close"],
+                ["⌘⇧V", "open"],
+              ].map(([key, label]) => (
+                <span className="hint-item" key={key}>
+                  <span className="hint-key">{key}</span> {label}
+                </span>
+              ))}
           </footer>
         </>
       )}

@@ -75,6 +75,17 @@ export function SettingsPanel({ onClose, onRequestClear }: SettingsPanelProps) {
       </section>
 
       <section>
+        <div className="row">
+          <span>Open CopyBoard</span>
+          <span className="shortcut">
+            <kbd>⌘</kbd>
+            <kbd>⇧</kbd>
+            <kbd>V</kbd>
+          </span>
+        </div>
+      </section>
+
+      <section>
         <h2>Auto-paste</h2>
         <div className="row">
           <span className="muted">
@@ -87,7 +98,7 @@ export function SettingsPanel({ onClose, onRequestClear }: SettingsPanelProps) {
               className="button"
               onClick={() => run(api.openAccessibilitySettings())}
             >
-              Open Settings
+              Allow…
             </button>
           )}
         </div>

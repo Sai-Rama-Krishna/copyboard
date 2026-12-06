@@ -201,6 +201,7 @@ pub fn activate(pid: i32) {
 #[link(name = "ApplicationServices", kind = "framework")]
 unsafe extern "C" {
     fn AXIsProcessTrusted() -> bool;
+    fn AXIsProcessTrustedWithOptions(options: *const c_void) -> bool;
 }
 
 #[link(name = "CoreGraphics", kind = "framework")]
@@ -218,6 +219,18 @@ unsafe extern "C" {
 pub fn accessibility_granted() -> bool {
     // SAFETY: takes no arguments and only reads this process's trust state.
     unsafe { AXIsProcessTrusted() }
+}
+
+/// Asks macOS to show its Accessibility prompt. This also adds CopyBoard to
+/// the Accessibility list, so the user only has to switch it on.
+pub fn request_accessibility() -> bool {
+    use objc2_foundation::{NSDictionary, NSNumber};
+    // Value of the kAXTrustedCheckOptionPrompt constant.
+    let key = NSString::from_str("AXTrustedCheckOptionPrompt");
+    let yes = NSNumber::new_bool(true);
+    let options = NSDictionary::from_slices(&[&*key], &[&*yes]);
+    // SAFETY: NSDictionary is toll-free bridged to CFDictionary and outlives the call.
+    unsafe { AXIsProcessTrustedWithOptions(Retained::as_ptr(&options).cast()) }
 }
 
 /// Sends Command-V to the focused app. Requires Accessibility permission.

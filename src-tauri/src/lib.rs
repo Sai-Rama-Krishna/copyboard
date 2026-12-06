@@ -240,6 +240,9 @@ fn remove_excluded_app(state: Shared, bundle_id: String) -> CommandResult<()> {
 
 #[tauri::command]
 fn open_accessibility_settings() -> CommandResult<()> {
+    if mac::request_accessibility() {
+        return Ok(());
+    }
     std::process::Command::new("open")
         .arg("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")
         .spawn()
@@ -259,6 +262,8 @@ fn hide_window(app: &AppHandle, state: &AppState) {
         }
         let _ = window.hide();
     }
+    // Closed: back to a menu-bar-only app, so the Dock icon goes away.
+    let _ = app.set_activation_policy(ActivationPolicy::Accessory);
 }
 
 fn show_window(app: &AppHandle, state: &AppState) {
@@ -269,6 +274,8 @@ fn show_window(app: &AppHandle, state: &AppState) {
     if front.pid != std::process::id() as i32 {
         state.previous_app.store(front.pid, Ordering::Relaxed);
     }
+    // Open: a regular app with a Dock icon (and ⌘-Tab entry) while the window is up.
+    let _ = app.set_activation_policy(ActivationPolicy::Regular);
     let _ = window.unminimize();
     let _ = window.center();
     let _ = window.show();
@@ -337,7 +344,8 @@ fn build_state(app: &AppHandle) -> Result<Arc<AppState>, Box<dyn std::error::Err
 }
 
 fn build_tray(app: &AppHandle, state: &Arc<AppState>) -> tauri::Result<()> {
-    let open = MenuItem::with_id(app, "open", "Open CopyBoard", true, None::<&str>)?;
+    // The accelerator is only shown beside the item; the global shortcut does the work.
+    let open = MenuItem::with_id(app, "open", "Open CopyBoard", true, Some(SHORTCUT))?;
     let paused = state.paused.load(Ordering::Relaxed);
     let pause = CheckMenuItem::with_id(app, "pause", "Pause Capture", true, paused, None::<&str>)?;
     let separator = PredefinedMenuItem::separator(app)?;
@@ -372,9 +380,9 @@ fn build_tray(app: &AppHandle, state: &Arc<AppState>) -> tauri::Result<()> {
                 toggle_window(tray.app_handle());
             }
         });
-    if let Some(icon) = app.default_window_icon() {
-        tray = tray.icon(icon.clone());
-    }
+    // Black-on-transparent glyph; as a template image macOS tints it for light/dark menu bars.
+    let tray_icon = tauri::image::Image::from_bytes(include_bytes!("../icons/tray.png"))?;
+    tray = tray.icon(tray_icon).icon_as_template(true);
     tray.build(app)?;
     Ok(())
 }
