@@ -30,7 +30,7 @@ Press <kbd>⌘</kbd><kbd>⇧</kbd><kbd>V</kbd> in any app, pick something you co
 
 1. Download the latest `CopyBoard_x.y.z_universal.dmg` from [Releases](../../releases). It works on Apple Silicon and Intel Macs running macOS 12 or later.
 2. Open the DMG and drag **CopyBoard** into **Applications**.
-3. Open CopyBoard. If macOS says it can't be opened, go to **System Settings → Privacy & Security** and click **Open Anyway**. Or right-click the app in Applications and choose **Open**.
+3. Open CopyBoard. macOS will say it can't verify the app. Click **Done**, then go to **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to the CopyBoard message. You only need to do this once.
 
 ### Turn on auto-paste
 
@@ -39,7 +39,15 @@ Without extra permission, CopyBoard copies the item you choose and you press <kb
 1. Click **Allow…** on the orange banner in CopyBoard, or in Settings → Auto-paste.
 2. In **System Settings → Privacy & Security → Accessibility**, switch on **CopyBoard**.
 
-The banner disappears as soon as the permission is on. CopyBoard uses this permission only to press <kbd>⌘V</kbd> in the app you were using.
+The banner disappears a few seconds after the permission is on. CopyBoard uses this permission only to press <kbd>⌘V</kbd> in the app you were using.
+
+> **Banner still showing, even though CopyBoard is already switched on?** This happens after installing a different version. Because CopyBoard isn't signed with a Developer ID yet, macOS ties the permission to one exact build, and switching it off and on doesn't update that. Fix: in **Accessibility**, select **CopyBoard**, click **−** to remove it, then click **Allow…** in CopyBoard and switch it on again.
+
+### Updating
+
+1. Quit CopyBoard (menu-bar icon → **Quit CopyBoard**).
+2. Download the new DMG and drag **CopyBoard** into **Applications**, replacing the old one. Your history and settings are kept.
+3. Open it, then redo the auto-paste permission: remove **CopyBoard** from **Accessibility** with **−**, click **Allow…**, and switch it on.
 
 ## Usage
 

@@ -287,6 +287,10 @@ export default function App() {
                   Items are only copied right now. Turn on CopyBoard in
                   Accessibility so choosing an item pastes it for you.
                 </span>
+                <span className="muted fix-tip">
+                  Already switched on? Remove CopyBoard from the list with −,
+                  then click Allow again.
+                </span>
               </div>
               <button
                 className="button primary"

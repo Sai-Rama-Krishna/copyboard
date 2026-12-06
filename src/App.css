@@ -231,6 +231,11 @@ select:focus {
   opacity: 0.8;
 }
 
+.banner.permission .fix-tip {
+  margin-top: 4px;
+  font-size: 11px;
+}
+
 .banner.permission .button.primary {
   border-color: var(--warn-button);
   background: var(--warn-button);
