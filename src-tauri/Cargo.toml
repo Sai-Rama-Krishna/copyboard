@@ -1,6 +1,6 @@
 [package]
 name = "copyboard"
-version = "0.1.0"
+version = "0.1.1"
 description = "A fast, private clipboard history for macOS"
 authors = ["Rama Krishna"]
 license = "MIT"
